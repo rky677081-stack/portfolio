@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { personalData } from '../data/portfolioData'
 import photo from '../assets/ravi.png'
+import cartoon from '../assets/ravi-cartoon.png'
 
 function Hero() {
+  const [showCartoon, setShowCartoon] = useState(false)
+
   return (
     <section id="home" className="hero section">
       <div className="hero-content container">
@@ -19,9 +23,27 @@ function Hero() {
             </a>
           </div>
         </div>
-        <div className="hero-photo">
-          <img src={photo} alt="Ravi Yadav" className="hero-photo-img" />
-        </div>
+
+        <button
+          type="button"
+          className="hero-avatar"
+          onClick={() => setShowCartoon((prev) => !prev)}
+          aria-label={showCartoon ? 'Show my photo' : 'Show cartoon version'}
+          aria-pressed={showCartoon}
+        >
+          <img
+            src={photo}
+            alt="Ravi Yadav"
+            className={showCartoon ? 'avatar-img is-hidden' : 'avatar-img'}
+          />
+          <img
+            src={cartoon}
+            alt="Cartoon version of Ravi Yadav"
+            className={
+              showCartoon ? 'avatar-img avatar-cartoon is-visible' : 'avatar-img avatar-cartoon'
+            }
+          />
+        </button>
       </div>
     </section>
   )

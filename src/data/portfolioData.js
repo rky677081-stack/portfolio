@@ -3,7 +3,7 @@ export const personalData = {
   firstName: 'Ravi',
   role: 'Software Developer',
   tagline:
-    'I build reliable web applications and APIs that solve real-world problems.',
+    'I build reliable web applications, Software and APIs that solve real-world problems.',
   email: 'raviyadav.dev07@gmail.com',
   location: 'India',
   resumeUrl: '#',
@@ -73,24 +73,28 @@ export const skillsData = [
   { name: 'SQL / Databases', level: 'Intermediate' },
   { name: 'Git & GitHub', level: 'Intermediate' },
   { name: 'Responsive Design', level: 'Advanced' },
+  { name: 'Docker', level: 'Intermediate' },
+  { name: 'MongoDB', level: 'Intermediate' },
+  { name: 'Python', level: 'Intermediate' },
+  { name: 'Odoo', level: 'Intermediate' },
 ]
 
 export const certificationsData = [
   {
     title: 'Artificial Intelligence Intern',
-    issuer: 'Issuing Organisation',
+    issuer: 'Codec Technologies India',
     year: '2025',
     url: 'https://drive.google.com/file/d/1veI6NKlYcq-00jhpxPdfX61zE_EVk-zQ/view',
   },
   {
     title: 'Generative AI Mastermind',
-    issuer: 'Issuing Organisation',
+    issuer: 'Outskill',
     year: '2025',
     url: 'https://drive.google.com/file/d/1nsLBCoiSAFd397IgkekZNH0FHtcjvdL_/view',
   },
   {
     title: 'Full Stack Web Development - Skill Up',
-    issuer: 'Issuing Organisation',
+    issuer: 'GeeksforGeeks',
     year: '2025',
     url: 'https://drive.google.com/file/d/1-hD3afxh4J3x0S6_vkN8ATw3zqEwRhlF/view',
   },
