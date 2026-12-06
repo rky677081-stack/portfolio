@@ -6,10 +6,10 @@ function Contact() {
   return (
     <section id="contact" className="section">
       <div className="container">
-        <h2 className="section-title">
-          <span className="section-number">05.</span> Contact
+        <h2 className="section-title reveal">
+          <span className="section-number">06.</span> Contact
         </h2>
-        <div className="contact-box">
+        <div className="contact-box reveal">
           <p className="contact-text">
             I&apos;m currently open to new opportunities and collaborations.
             Feel free to reach out if you&apos;d like to work together.
@@ -32,9 +32,6 @@ function Contact() {
             </a>
             <a href={socials.linkedin} target="_blank" rel="noreferrer">
               LinkedIn
-            </a>
-            <a href={socials.twitter} target="_blank" rel="noreferrer">
-              Twitter
             </a>
           </div>
         </div>

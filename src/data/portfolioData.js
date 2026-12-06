@@ -1,16 +1,15 @@
 export const personalData = {
-  name: 'Your Name',
-  firstName: 'Your',
+  name: 'Ravi Yadav',
+  firstName: 'Ravi',
   role: 'Software Developer',
   tagline:
     'I build reliable web applications and APIs that solve real-world problems.',
-  email: 'your.email@example.com',
+  email: 'raviyadav.dev07@gmail.com',
   location: 'India',
   resumeUrl: '#',
   socials: {
     github: 'https://github.com/rky677081-stack',
-    linkedin: 'https://www.linkedin.com/in/your-username',
-    twitter: 'https://x.com/your-username',
+    linkedin: 'https://www.linkedin.com/in/raviyadav-752932344',
   },
 }
 
@@ -76,29 +75,42 @@ export const skillsData = [
   { name: 'Responsive Design', level: 'Advanced' },
 ]
 
+export const certificationsData = [
+  {
+    title: 'Artificial Intelligence Intern',
+    issuer: 'Issuing Organisation',
+    year: '2025',
+    url: 'https://drive.google.com/file/d/1veI6NKlYcq-00jhpxPdfX61zE_EVk-zQ/view',
+  },
+  {
+    title: 'Generative AI Mastermind',
+    issuer: 'Issuing Organisation',
+    year: '2025',
+    url: 'https://drive.google.com/file/d/1nsLBCoiSAFd397IgkekZNH0FHtcjvdL_/view',
+  },
+  {
+    title: 'Full Stack Web Development - Skill Up',
+    issuer: 'Issuing Organisation',
+    year: '2025',
+    url: 'https://drive.google.com/file/d/1-hD3afxh4J3x0S6_vkN8ATw3zqEwRhlF/view',
+  },
+]
+
 export const projectsData = [
   {
-    title: 'Project One',
+    title: 'Online Voting System',
     description:
-      'A short description of your first project. Explain the problem it solves, what you built, and the impact it had.',
-    tech: ['React', 'JavaScript', 'CSS'],
-    github: 'https://github.com/your-username/project-one',
-    demo: '#',
+      'A full-stack election platform with voter registration, email verification and secure login. Voters can cast exactly one vote in their own constituency, while admins start and end the election and watch live results.',
+    tech: ['Node.js', 'Express', 'MongoDB', 'JWT', 'HTML/CSS/JS'],
+    github: 'https://github.com/rky677081-stack/voting-system',
+    demo: '',
   },
   {
-    title: 'Project Two',
+    title: 'NeuroTranslate AI',
     description:
-      'A short description of your second project. Explain the problem it solves, what you built, and the impact it had.',
-    tech: ['Node.js', 'Express', 'MongoDB'],
-    github: 'https://github.com/your-username/project-two',
-    demo: '#',
-  },
-  {
-    title: 'Project Three',
-    description:
-      'A short description of your third project. Explain the problem it solves, what you built, and the impact it had.',
-    tech: ['React', 'REST API', 'SQL'],
-    github: 'https://github.com/your-username/project-three',
-    demo: '#',
+      'A Python desktop app that translates speech between 15+ languages in real time: it listens to your microphone, detects the spoken language, translates it and plays the result back. Includes a cyberpunk GUI, searchable SQLite history and TXT/MP3 export.',
+    tech: ['Python', 'CustomTkinter', 'SpeechRecognition', 'gTTS', 'SQLite'],
+    github: 'https://github.com/rky677081-stack/NeuroTranslateAI',
+    demo: '',
   },
 ]
