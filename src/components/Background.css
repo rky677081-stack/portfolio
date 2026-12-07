@@ -5,6 +5,8 @@
   overflow: hidden;
   pointer-events: none;
   background-color: var(--bg);
+  --mx: 0;
+  --my: 0;
 }
 
 .bg-blob {
@@ -12,6 +14,29 @@
   border-radius: 50%;
   filter: blur(90px);
   opacity: 0.35;
+}
+
+.bg-parallax {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(
+    calc(var(--mx) * var(--parallax-depth)),
+    calc(var(--my) * var(--parallax-depth)),
+    0
+  );
+  will-change: transform;
+}
+
+.bg-parallax-far {
+  --parallax-depth: 16px;
+}
+
+.bg-parallax-mid {
+  --parallax-depth: 34px;
+}
+
+.bg-parallax-near {
+  --parallax-depth: 54px;
 }
 
 .bg-blob-1 {
@@ -44,13 +69,18 @@
 
 .bg-grid {
   position: absolute;
-  inset: 0;
+  inset: -24px;
   background-image:
     linear-gradient(rgba(136, 146, 176, 0.07) 1px, transparent 1px),
     linear-gradient(90deg, rgba(136, 146, 176, 0.07) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
   -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+  transform: translate3d(
+    calc(var(--mx) * 10px),
+    calc(var(--my) * 10px),
+    0
+  );
 }
 
 @keyframes bg-drift-1 {
@@ -82,10 +112,16 @@
 
 .bg-code {
   position: absolute;
-  inset: 0;
+  inset: -32px;
   font-family: var(--font-mono);
   color: var(--accent);
   pointer-events: none;
+  transform: translate3d(
+    calc(var(--mx) * 24px),
+    calc(var(--my) * 24px),
+    0
+  );
+  will-change: transform;
 }
 
 .code-word {
@@ -113,5 +149,13 @@
 
   .code-word {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-parallax,
+  .bg-grid,
+  .bg-code {
+    transform: none !important;
   }
 }

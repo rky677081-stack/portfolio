@@ -239,38 +239,103 @@ ul {
 
 .hero-avatar {
   position: relative;
-  width: clamp(180px, 22vw, 280px);
+  width: clamp(180px, 24vw, 260px);
   aspect-ratio: 1 / 1;
   padding: 0;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  overflow: hidden;
+  border: 0;
   background: var(--bg);
+  border-radius: 50%;
   isolation: isolate;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(100, 255, 218, 0.25);
-  transition: transform var(--transition), box-shadow var(--transition);
+  justify-self: center;
 }
 
+/* keeps the soft vignette from the earlier blend fix on top of the photo */
 .hero-avatar::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 45%,
-    transparent 32%,
-    rgba(10, 25, 47, 0.6) 60%,
-    rgba(10, 25, 47, 0.95) 86%,
-    #0a192f 100%
-  );
+  background: radial-gradient(circle at 50% 50%, transparent 55%, var(--bg) 100%);
+  z-index: 2;
 }
 
-.hero-avatar:hover {
-  transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 0 45px rgba(100, 255, 218, 0.4);
+.avatar-flip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-avatar.is-flipped .avatar-flip {
+  transform: rotateY(180deg);
+}
+
+.avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.avatar-back {
+  transform: rotateY(180deg);
+  opacity: 0;
+  transition: opacity 0.1s linear 0.3s;
+}
+
+.hero-avatar.is-flipped .avatar-back {
+  opacity: 1;
+}
+
+/* ---- rings ---- */
+
+.avatar-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.3s ease, border-color 0.3s ease;
+  z-index: 1;
+}
+
+.avatar-ring-outer {
+  inset: -14px;
+  border: 1px dashed rgba(100, 255, 218, 0.28);
+  animation: avatar-spin 26s linear infinite reverse;
+}
+
+.avatar-ring-inner {
+  inset: -7px;
+  border: 1px solid transparent;
+  border-top-color: rgba(100, 255, 218, 0.55);
+  border-right-color: rgba(100, 255, 218, 0.2);
+  animation: avatar-spin 9s linear infinite;
+}
+
+.hero-avatar:hover .avatar-ring-outer,
+.hero-avatar:focus-visible .avatar-ring-outer {
+  border-color: rgba(100, 255, 218, 0.5);
+}
+
+.hero-avatar:hover .avatar-ring-inner,
+.hero-avatar:focus-visible .avatar-ring-inner {
+  border-top-color: rgba(100, 255, 218, 0.9);
+  border-right-color: rgba(100, 255, 218, 0.4);
+}
+
+/* rings spin a little faster while the card is flipped */
+.hero-avatar.is-flipped .avatar-ring-inner {
+  animation-duration: 5s;
+}
+
+.hero-avatar.is-flipped .avatar-ring-outer {
+  animation-duration: 14s;
 }
 
 .hero-avatar:focus-visible {
@@ -278,28 +343,10 @@ ul {
   outline-offset: 6px;
 }
 
-.avatar-img {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 1;
-  transition: opacity 0.35s ease;
-}
-
-.avatar-cartoon {
-  opacity: 0;
-}
-
-.avatar-img.is-hidden,
-.avatar-cartoon.is-visible {
-  opacity: 1;
-}
-
-.avatar-img.is-hidden {
-  opacity: 0;
+@keyframes avatar-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hero-text > * {
@@ -689,6 +736,91 @@ ul {
   font-size: 0.9rem;
 }
 
+.footer {
+  padding: 3rem 0 2rem;
+}
+
+.resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid rgba(136, 146, 176, 0.18);
+  border-radius: var(--radius);
+  padding: 1.75rem 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.resume-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.resume-kicker {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.resume-title {
+  font-size: 1.35rem;
+  color: var(--heading);
+  margin-bottom: 0.5rem;
+}
+
+.resume-hint {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+  max-width: 32rem;
+}
+
+.resume-link {
+  font-size: 0.9rem;
+}
+
+.resume-qr {
+  display: inline-flex;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #e6f1ff;
+  border: 1px solid rgba(136, 146, 176, 0.25);
+  transition: var(--transition);
+  flex: 0 0 auto;
+}
+
+.resume-qr:hover,
+.resume-qr:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(2, 12, 27, 0.55);
+}
+
+.resume-qr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.footer-copy {
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .resume-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .resume-hint {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
   .section {
@@ -771,17 +903,35 @@ ul {
     animation: none !important;
   }
 
-  .hero-avatar:hover {
-    transform: none;
-  }
-
-  .avatar-img {
-    transition: none;
-  }
-
   .reveal {
     opacity: 1 !important;
     transition: none !important;
     transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-ring {
+    animation: none !important;
+    opacity: 0.5;
+  }
+
+  .avatar-flip,
+  .hero-avatar.is-flipped .avatar-flip {
+    transform: none !important;
+  }
+
+  .avatar-back {
+    transform: none !important;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .hero-avatar.is-flipped .avatar-back {
+    opacity: 1;
+  }
+
+  .hero-avatar.is-flipped .avatar-front {
+    opacity: 0;
   }
 }

@@ -26,23 +26,21 @@ function Hero() {
 
         <button
           type="button"
-          className="hero-avatar"
-          onClick={() => setShowCartoon((prev) => !prev)}
-          aria-label={showCartoon ? 'Show my photo' : 'Show cartoon version'}
+          className={`hero-avatar${showCartoon ? ' is-flipped' : ''}`}
+          onClick={() => setShowCartoon((v) => !v)}
           aria-pressed={showCartoon}
+          aria-label={showCartoon ? 'Show my photo' : 'Show my cartoon version'}
         >
-          <img
-            src={photo}
-            alt="Ravi Yadav"
-            className={showCartoon ? 'avatar-img is-hidden' : 'avatar-img'}
-          />
-          <img
-            src={cartoon}
-            alt="Cartoon version of Ravi Yadav"
-            className={
-              showCartoon ? 'avatar-img avatar-cartoon is-visible' : 'avatar-img avatar-cartoon'
-            }
-          />
+          <span className="avatar-ring avatar-ring-outer" aria-hidden="true" />
+          <span className="avatar-ring avatar-ring-inner" aria-hidden="true" />
+          <span className="avatar-flip">
+            <img className="avatar-img avatar-front" src={photo} alt="Ravi Yadav" />
+            <img
+              className="avatar-img avatar-back"
+              src={cartoon}
+              alt="Ravi Yadav, cartoon version"
+            />
+          </span>
         </button>
       </div>
     </section>
