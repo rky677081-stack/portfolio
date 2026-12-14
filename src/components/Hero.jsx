@@ -6,6 +6,11 @@ import cartoon from '../assets/ravi-cartoon.png'
 function Hero() {
   const [showCartoon, setShowCartoon] = useState(false)
 
+  const cardFaces = [
+    { faceClass: 'id-face-front', src: photo, alt: 'Ravi Yadav' },
+    { faceClass: 'id-face-back', src: cartoon, alt: 'Ravi Yadav, cartoon version' },
+  ]
+
   return (
     <section id="home" className="hero section">
       <div className="hero-content container">
@@ -24,24 +29,44 @@ function Hero() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className={`hero-avatar${showCartoon ? ' is-flipped' : ''}`}
-          onClick={() => setShowCartoon((v) => !v)}
-          aria-pressed={showCartoon}
-          aria-label={showCartoon ? 'Show my photo' : 'Show my cartoon version'}
-        >
-          <span className="avatar-ring avatar-ring-outer" aria-hidden="true" />
-          <span className="avatar-ring avatar-ring-inner" aria-hidden="true" />
-          <span className="avatar-flip">
-            <img className="avatar-img avatar-front" src={photo} alt="Ravi Yadav" />
-            <img
-              className="avatar-img avatar-back"
-              src={cartoon}
-              alt="Ravi Yadav, cartoon version"
-            />
-          </span>
-        </button>
+        <div className="id-badge-wrap">
+          <div className="id-lanyard" aria-hidden="true">
+            <span className="id-ribbon" />
+            <span className="id-clip" />
+          </div>
+          <button
+            type="button"
+            className={`id-card${showCartoon ? ' is-flipped' : ''}`}
+            onClick={() => setShowCartoon((v) => !v)}
+            aria-pressed={showCartoon}
+            aria-label={showCartoon ? 'Show my photo' : 'Show my cartoon version'}
+          >
+            <span className="id-card-inner">
+              {cardFaces.map((face) => (
+                <span key={face.faceClass} className={`id-face ${face.faceClass}`}>
+                  <span className="id-strip" aria-hidden="true">
+                    <span className="id-dot" />
+                    <span className="id-dot" />
+                    <span className="id-dot" />
+                    <span className="id-strip-label">PORTFOLIO ID</span>
+                  </span>
+
+                  <span className="id-photo">
+                    <img className="id-img" src={face.src} alt={face.alt} />
+                    <span className="id-chip" aria-hidden="true" />
+                  </span>
+
+                  <span className="id-meta">
+                    <span className="id-name">{personalData.name}</span>
+                    <span className="id-role">{personalData.role}</span>
+                    <span className="id-number" aria-hidden="true">ID · RY-2026</span>
+                    <span className="id-barcode" aria-hidden="true" />
+                  </span>
+                </span>
+              ))}
+            </span>
+          </button>
+        </div>
       </div>
     </section>
   )

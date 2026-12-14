@@ -237,116 +237,231 @@ ul {
   min-width: 0;
 }
 
-.hero-avatar {
+.id-badge-wrap {
   position: relative;
-  width: clamp(180px, 24vw, 260px);
-  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  transform-origin: top center;
+  animation: id-float 5.5s ease-in-out infinite;
+}
+
+.id-lanyard {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  margin-bottom: -8px;
+}
+
+.id-ribbon {
+  width: 26px;
+  height: 52px;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(100, 255, 218, 0.14) 0 4px,
+    rgba(17, 34, 64, 0.95) 4px 8px
+  );
+  border-inline: 1px solid rgba(100, 255, 218, 0.35);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+}
+
+.id-clip {
+  position: relative;
+  width: 34px;
+  height: 15px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #8892b0 0%, #233554 55%, #112240 100%);
+  border: 1px solid rgba(100, 255, 218, 0.45);
+  box-shadow: 0 3px 8px rgba(2, 12, 27, 0.6);
+}
+
+.id-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: rgba(100, 255, 218, 0.75);
+}
+
+@keyframes id-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(0.8deg);
+  }
+}
+
+.id-card {
+  position: relative;
+  width: clamp(230px, 24vw, 270px);
+  aspect-ratio: 5 / 7;
   padding: 0;
   border: 0;
-  background: var(--bg);
-  border-radius: 50%;
-  isolation: isolate;
+  background: none;
   cursor: pointer;
   justify-self: center;
+  perspective: 1200px;
+  transition: transform 0.35s ease;
 }
 
-/* keeps the soft vignette from the earlier blend fix on top of the photo */
-.hero-avatar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, var(--bg) 100%);
-  z-index: 2;
+.id-card:hover {
+  transform: translateY(-4px);
 }
 
-.avatar-flip {
+.id-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+.id-card-inner {
   position: absolute;
   inset: 0;
   display: block;
   transform-style: preserve-3d;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-avatar.is-flipped .avatar-flip {
+.id-card.is-flipped .id-card-inner {
   transform: rotateY(180deg);
 }
 
-.avatar-img {
+.id-face {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(136, 146, 176, 0.28);
+  background: var(--bg-card);
+  box-shadow: 0 18px 40px rgba(2, 12, 27, 0.55);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.avatar-back {
+.id-face-front {
+  z-index: 2;
+}
+
+.id-face-back {
   transform: rotateY(180deg);
-  opacity: 0;
-  transition: opacity 0.1s linear 0.3s;
 }
 
-.hero-avatar.is-flipped .avatar-back {
-  opacity: 1;
+/* ---- header strip ---- */
+
+.id-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.9rem;
+  height: 38px;
+  flex: 0 0 auto;
+  background: rgba(100, 255, 218, 0.1);
+  border-bottom: 1px solid rgba(100, 255, 218, 0.25);
 }
 
-/* ---- rings ---- */
-
-.avatar-ring {
-  position: absolute;
+.id-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  pointer-events: none;
-  transition: opacity 0.3s ease, border-color 0.3s ease;
-  z-index: 1;
+  background: var(--accent);
+  opacity: 0.5;
 }
 
-.avatar-ring-outer {
-  inset: -14px;
-  border: 1px dashed rgba(100, 255, 218, 0.28);
-  animation: avatar-spin 26s linear infinite reverse;
+.id-strip-label {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  opacity: 0.85;
 }
 
-.avatar-ring-inner {
-  inset: -7px;
-  border: 1px solid transparent;
-  border-top-color: rgba(100, 255, 218, 0.55);
-  border-right-color: rgba(100, 255, 218, 0.2);
-  animation: avatar-spin 9s linear infinite;
+/* ---- photo ---- */
+
+.id-photo {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
 }
 
-.hero-avatar:hover .avatar-ring-outer,
-.hero-avatar:focus-visible .avatar-ring-outer {
-  border-color: rgba(100, 255, 218, 0.5);
+.id-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
 }
 
-.hero-avatar:hover .avatar-ring-inner,
-.hero-avatar:focus-visible .avatar-ring-inner {
-  border-top-color: rgba(100, 255, 218, 0.9);
-  border-right-color: rgba(100, 255, 218, 0.4);
+.id-chip {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  width: 34px;
+  height: 26px;
+  border-radius: 5px;
+  background:
+    linear-gradient(135deg, rgba(100, 255, 218, 0.55), rgba(100, 255, 218, 0.15));
+  border: 1px solid rgba(100, 255, 218, 0.5);
 }
 
-/* rings spin a little faster while the card is flipped */
-.hero-avatar.is-flipped .avatar-ring-inner {
-  animation-duration: 5s;
+/* ---- text block ---- */
+
+.id-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem 1rem;
+  text-align: left;
 }
 
-.hero-avatar.is-flipped .avatar-ring-outer {
-  animation-duration: 14s;
+.id-name {
+  font-family: var(--heading-font, inherit);
+  font-size: 1.05rem;
+  color: var(--heading);
+  line-height: 1.2;
 }
 
-.hero-avatar:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
+.id-role {
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
-@keyframes avatar-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.id-number {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  opacity: 0.7;
+  margin-top: 0.15rem;
+}
+
+.id-barcode {
+  height: 20px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(230, 241, 255, 0.75) 0 2px,
+    transparent 2px 5px,
+    rgba(230, 241, 255, 0.45) 5px 6px,
+    transparent 6px 10px
+  );
 }
 
 .hero-text > * {
@@ -380,7 +495,7 @@ ul {
   animation-name: hero-rise, hero-glow;
 }
 
-.hero-avatar {
+.id-card {
   animation: hero-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
 }
 
@@ -835,8 +950,16 @@ ul {
     text-align: center;
   }
 
-  .hero-avatar {
+  .id-badge-wrap {
     order: -1;
+  }
+
+  .id-ribbon {
+    height: 36px;
+  }
+
+  .id-card {
+    width: min(78vw, 260px);
   }
 
   .hero-tagline {
@@ -899,7 +1022,8 @@ ul {
   }
 
   .hero-text > *,
-  .hero-avatar {
+  .id-badge-wrap,
+  .id-card {
     animation: none !important;
   }
 
@@ -911,27 +1035,32 @@ ul {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .avatar-ring {
-    animation: none !important;
-    opacity: 0.5;
-  }
-
-  .avatar-flip,
-  .hero-avatar.is-flipped .avatar-flip {
+  .id-card-inner,
+  .id-card.is-flipped .id-card-inner,
+  .id-face,
+  .id-face-back {
     transform: none !important;
   }
 
-  .avatar-back {
+  .id-card:hover {
     transform: none !important;
-    opacity: 0;
+  }
+
+  .id-face-front,
+  .id-face-back {
     transition: opacity 0.25s ease;
   }
 
-  .hero-avatar.is-flipped .avatar-back {
-    opacity: 1;
+  .id-face-back {
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .hero-avatar.is-flipped .avatar-front {
+  .id-card.is-flipped .id-face-front {
     opacity: 0;
+  }
+
+  .id-card.is-flipped .id-face-back {
+    opacity: 1;
   }
 }
