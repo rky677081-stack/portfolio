@@ -7,6 +7,12 @@
   background-color: var(--bg);
 }
 
+.bg-vanta {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
 .bg-vanta canvas {
   position: absolute !important;
   top: 0 !important;
@@ -26,4 +32,49 @@
     rgba(10, 25, 47, 0.35),
     rgba(10, 25, 47, 0.65) 80%
   );
+}
+
+.bg-code {
+  position: absolute;
+  inset: -32px;
+  z-index: 1;
+  font-family: var(--font-mono);
+  color: var(--accent);
+  pointer-events: none;
+  --mx: 0;
+  --my: 0;
+  transform: translate3d(
+    calc(var(--mx) * 24px),
+    calc(var(--my) * 24px),
+    0
+  );
+  will-change: transform;
+}
+
+.code-word {
+  position: absolute;
+  font-size: clamp(0.7rem, 1.6vw, 1.05rem);
+  white-space: nowrap;
+  opacity: 0.08;
+  animation: code-float 18s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+@keyframes code-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-code {
+    transform: none !important;
+  }
+
+  .code-word {
+    animation: none;
+  }
 }

@@ -5,18 +5,26 @@ import './Background.css'
 
 const createGlobe = GLOBE.default ?? GLOBE
 
+const codeWords = [
+  'const', 'useState()', '=>', 'React', '</div>', 'npm run build',
+  'async', 'await', 'function', 'git push', 'export default', 'import',
+  'Select *', 'API', 'Array.map()', '{ }', 'return', '&&', 'useEffect()',
+  'CSS', 'JSON', 'www.ravi.dev', '</>', 'Node.js', 'REST', 'if (x)',
+]
+
 function Background() {
-  const layerRef = useRef(null)
+  const vantaRef = useRef(null)
+  const codeRef = useRef(null)
 
   useEffect(() => {
-    const layer = layerRef.current
-    if (!layer) return
+    const el = vantaRef.current
+    if (!el) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reducedMotion) return
 
     const effect = createGlobe({
-      el: layer,
+      el,
       THREE,
       mouseControls: true,
       touchControls: true,
@@ -36,7 +44,62 @@ function Background() {
     }
   }, [])
 
-  return <div className="bg-layer bg-vanta" ref={layerRef} aria-hidden="true" />
+  useEffect(() => {
+    const codeLayer = codeRef.current
+    if (!codeLayer) return
+
+    const finePointer = window.matchMedia('(pointer: fine)').matches
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!finePointer || reducedMotion) return
+
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+    let frame = 0
+
+    const handleMove = (event) => {
+      targetX = (event.clientX / window.innerWidth - 0.5) * 2
+      targetY = (event.clientY / window.innerHeight - 0.5) * 2
+    }
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.06
+      currentY += (targetY - currentY) * 0.06
+      codeLayer.style.setProperty('--mx', currentX.toFixed(4))
+      codeLayer.style.setProperty('--my', currentY.toFixed(4))
+      frame = requestAnimationFrame(tick)
+    }
+
+    window.addEventListener('pointermove', handleMove, { passive: true })
+    frame = requestAnimationFrame(tick)
+
+    return () => {
+      window.removeEventListener('pointermove', handleMove)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <div className="bg-layer" aria-hidden="true">
+      <div className="bg-vanta" ref={vantaRef} />
+      <div className="bg-code" ref={codeRef}>
+        {codeWords.map((word, index) => (
+          <span
+            key={word}
+            className="code-word"
+            style={{
+              '--i': index,
+              top: `${(index * 37) % 96}%`,
+              left: `${(index * 53) % 92}%`,
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default Background
