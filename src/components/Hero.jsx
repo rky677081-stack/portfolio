@@ -31,7 +31,10 @@ function Hero() {
 
         <div className="id-badge-wrap">
           <div className="id-lanyard" aria-hidden="true">
-            <span className="id-ribbon" />
+            <div className="id-ribbons">
+              <span className="id-ribbon id-ribbon-left" />
+              <span className="id-ribbon id-ribbon-right" />
+            </div>
             <span className="id-clip" />
           </div>
           <button
