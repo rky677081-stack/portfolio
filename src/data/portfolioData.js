@@ -116,6 +116,8 @@ export const projectsData = [
     tech: ['Python', 'CustomTkinter', 'SpeechRecognition', 'gTTS', 'SQLite'],
     github: 'https://github.com/rky677081-stack/NeuroTranslateAI',
     demo: '',
+    download:
+      'https://github.com/rky677081-stack/NeuroTranslateAI/releases/download/v2.0.77/NeuroTranslateAI-v2.0.77-release.apk',
   },
   {
     title: 'Anime Picker',

@@ -30,6 +30,16 @@ function Projects() {
                     Live Demo
                   </a>
                 )}
+                {project.download && (
+                  <a
+                    href={project.download}
+                    download
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Download App
+                  </a>
+                )}
               </div>
             </article>
           ))}
