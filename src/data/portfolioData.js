@@ -117,4 +117,12 @@ export const projectsData = [
     github: 'https://github.com/rky677081-stack/NeuroTranslateAI',
     demo: '',
   },
+  {
+    title: 'Anime Picker',
+    description:
+      'A web application for discovering anime recommendations tailored to your favorite genres.',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    github: 'https://github.com/rky677081-stack',
+    demo: 'https://anime-picker.onrender.com/',
+  },
 ]
