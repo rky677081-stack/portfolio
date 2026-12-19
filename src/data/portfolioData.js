@@ -120,11 +120,11 @@ export const projectsData = [
       'https://github.com/rky677081-stack/NeuroTranslateAI/releases/download/v2.0.77/NeuroTranslateAI-v2.0.77-release.apk',
   },
   {
-    title: 'Anime Picker',
+    title: 'PickNext',
     description:
-      'A web application for discovering anime recommendations tailored to your favorite genres.',
+      'A static landing page for Anime Picker and NextWatch featuring a transparent glass UI, dark/light theme toggle, self-hosted fonts, Giscus comments, and strict CSP.',
     tech: ['HTML', 'CSS', 'JavaScript'],
-    github: 'https://github.com/rky677081-stack',
-    demo: 'https://anime-picker.onrender.com/',
+    github: 'https://github.com/rky677081-stack/PickNext',
+    demo: 'https://rky677081-stack.github.io/PickNext/',
   },
 ]
