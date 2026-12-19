@@ -7,7 +7,8 @@
   --accent: #64ffda;
   --accent-dim: rgba(100, 255, 218, 0.1);
   --heading: #e6f1ff;
-  --font-main: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-main: 'Patrick Hand', 'Segoe Print', cursive, sans-serif;
+  --heading-font: 'Caveat', 'Segoe Script', cursive, sans-serif;
   --font-mono: 'Consolas', 'Courier New', monospace;
   --radius: 8px;
   --transition: 0.25s ease;
@@ -25,12 +26,21 @@ html {
 
 body {
   font-family: var(--font-main);
+  letter-spacing: 0.015em;
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3,
+.nav-logo {
+  font-family: var(--heading-font);
+}
+
 a {
+  font-family: var(--font-main);
   color: var(--accent);
   text-decoration: none;
   transition: color var(--transition);
@@ -561,7 +571,7 @@ ul {
   display: inline-block;
   padding: 0.85rem 1.8rem;
   border-radius: var(--radius);
-  font-family: var(--font-mono);
+  font-family: var(--font-main);
   font-size: 0.95rem;
   border: 1px solid var(--accent);
   cursor: pointer;
@@ -741,8 +751,8 @@ ul {
 .project-links {
   display: flex;
   gap: 1.2rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
 }
 
 /* ---------- Skills ---------- */
@@ -815,8 +825,8 @@ ul {
 }
 
 .certification-link {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
 }
 
 /* ---------- Contact ---------- */
@@ -848,8 +858,8 @@ ul {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
 }
 
 /* ---------- Footer ---------- */
