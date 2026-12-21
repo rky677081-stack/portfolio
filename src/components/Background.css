@@ -5,6 +5,7 @@
   overflow: hidden;
   pointer-events: none;
   background-color: var(--bg);
+  transition: background-color 0.45s ease;
 }
 
 .bg-vanta {
@@ -29,8 +30,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 45%,
-    rgba(10, 25, 47, 0.35),
-    rgba(10, 25, 47, 0.65) 80%
+    rgba(var(--bg-rgb), 0.35),
+    rgba(var(--bg-rgb), 0.65) 80%
   );
 }
 
@@ -41,6 +42,7 @@
   font-family: var(--font-mono);
   color: var(--accent);
   pointer-events: none;
+  transition: color 0.45s ease;
   --mx: 0;
   --my: 0;
   transform: translate3d(

@@ -12,7 +12,20 @@ const codeWords = [
   'CSS', 'JSON', 'www.ravi.dev', '</>', 'Node.js', 'REST', 'if (x)',
 ]
 
-function Background() {
+const vantaThemes = {
+  orange: {
+    color: 0xffb36b,
+    color2: 0xff8c42,
+    backgroundColor: 0x120d0a,
+  },
+  blue: {
+    color: 0x38bdf8,
+    color2: 0x2f6fed,
+    backgroundColor: 0x0a192f,
+  },
+}
+
+function Background({ theme = 'orange' }) {
   const vantaRef = useRef(null)
   const codeRef = useRef(null)
 
@@ -22,6 +35,8 @@ function Background() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reducedMotion) return
+
+    const palette = vantaThemes[theme] ?? vantaThemes.orange
 
     const effect = createGlobe({
       el,
@@ -33,16 +48,14 @@ function Background() {
       minWidth: 200,
       scale: 1,
       scaleMobile: 1,
-      color: 0x64ffda,
-      color2: 0x2f6fed,
-      backgroundColor: 0x0a192f,
+      ...palette,
       size: 1.4,
     })
 
     return () => {
       effect.destroy()
     }
-  }, [])
+  }, [theme])
 
   useEffect(() => {
     const codeLayer = codeRef.current

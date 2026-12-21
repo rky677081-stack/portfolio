@@ -3,7 +3,14 @@ import { QRCodeSVG } from 'qrcode.react'
 
 const resumeUrl = `${window.location.origin}${import.meta.env.BASE_URL}Ravi_Yadav_Resume_OnePage.pdf`
 
-function Footer() {
+const qrThemes = {
+  orange: { bg: '#fff5eb', fg: '#120d0a' },
+  blue: { bg: '#e6f1ff', fg: '#0a192f' },
+}
+
+function Footer({ theme = 'orange' }) {
+  const qrPalette = qrThemes[theme] ?? qrThemes.orange
+
   return (
     <footer className="footer">
       <div className="container">
@@ -32,8 +39,8 @@ function Footer() {
               value={resumeUrl}
               size={132}
               level="M"
-              bgColor="#e6f1ff"
-              fgColor="#0a192f"
+              bgColor={qrPalette.bg}
+              fgColor={qrPalette.fg}
               includeMargin={false}
             />
           </a>

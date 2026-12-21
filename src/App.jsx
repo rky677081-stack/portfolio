@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Background from './components/Background'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -13,11 +14,23 @@ import { useScrollReveal } from './hooks/useScrollReveal'
 
 function App() {
   useScrollReveal()
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem('portfolio-theme') === 'blue' ? 'blue' : 'orange'
+  )
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'orange' ? 'blue' : 'orange'))
+  }
 
   return (
     <div className="app">
-      <Background />
-      <Navbar />
+      <Background theme={theme} />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
       <main>
         <Hero />
         <About />
@@ -27,7 +40,7 @@ function App() {
         <Certifications />
         <Contact />
       </main>
-      <Footer />
+      <Footer theme={theme} />
       <CursorGlow />
     </div>
   )

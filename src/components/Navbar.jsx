@@ -10,8 +10,9 @@ const navLinks = [
   { label: 'Contact', href: '#contact' },
 ]
 
-function Navbar() {
+function Navbar({ theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
+  const isBlue = theme === 'blue'
 
   return (
     <header className="navbar">
@@ -31,16 +32,31 @@ function Navbar() {
           ))}
         </ul>
 
-        <button
-          className="nav-toggle"
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <div className="nav-actions">
+          <button
+            type="button"
+            className={`theme-toggle${isBlue ? ' is-blue' : ''}`}
+            onClick={onToggleTheme}
+            aria-pressed={isBlue}
+            aria-label={isBlue ? 'Switch to orange theme' : 'Switch to blue theme'}
+          >
+            <span className="theme-track" aria-hidden="true">
+              <span className="theme-thumb" />
+            </span>
+            <span className="theme-label">{isBlue ? 'Blue' : 'Orange'}</span>
+          </button>
+
+          <button
+            className="nav-toggle"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
       </nav>
     </header>
   )
