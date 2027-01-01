@@ -31,7 +31,7 @@ function Background({ theme = 'orange' }) {
 
   return (
     <div className="bg-layer" aria-hidden="true">
-      <NeuralNetwork />
+      <NeuralNetwork theme={theme} />
       {webglReady && (
         <Suspense fallback={null}>
           <DnaScene theme={theme} onError={handleDnaError} />

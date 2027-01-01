@@ -3,7 +3,7 @@ export const personalData = {
   firstName: 'Ravi',
   role: 'Software Developer & Freelancer',
   tagline:
-    'I build reliable web applications, Software and APIs that solve real-world problems.',
+    'I build reliable web applications, software, and APIs that solve real-world problems.',
   email: 'raviyadav.dev07@gmail.com',
   location: 'Dombivli, Maharashtra, India',
   availability: 'Available for opportunities',
@@ -47,16 +47,25 @@ export const experienceData = [
     summary: 'Contributing to the eSehat LERM (LIMS with ERP) platform supporting laboratory workflows and ERP operations.',
     tech: ['Odoo', 'Python', 'PostgreSQL', 'XML', 'JavaScript', 'Docker'],
     points: [
-      'Developing and maintaining software applications',
-      'Working on the eSehat LERM (LIMS with ERP) platform',
-      'Developing and improving web-based features',
-      'Working with frontend and backend technologies',
-      'Designing and integrating APIs',
-      'Working with databases and data management',
-      'Debugging and fixing application issues',
-      'Implementing new features based on business requirements',
-      'Testing and improving application performance',
-      'Collaborating with team members on software development',
+      'Developing and maintaining core modules for the eSehat LERM (LIMS with ERP) platform',
+      'Designing and integrating REST APIs across frontend, backend, and laboratory workflows',
+      'Managing relational databases, data integrity, and performance tuning',
+      'Debugging, testing, and shipping new features aligned with business requirements',
+      'Collaborating with team members to deliver reliable production releases',
+    ],
+  },
+  {
+    role: 'Freelance Web Developer',
+    company: 'Independent',
+    period: '2025 – Present',
+    location: 'Remote',
+    isCurrent: true,
+    summary: 'Building custom responsive websites, full-stack web apps, and Python/API solutions for real-world needs.',
+    tech: ['React', 'Node.js', 'MongoDB', 'Python', 'HTML/CSS/JS'],
+    points: [
+      'Designing and developing responsive full-stack web applications end to end',
+      'Integrating authentication, databases, and third-party APIs',
+      'Deploying static and dynamic apps with clean UI and mobile optimization',
     ],
   },
   {
@@ -168,7 +177,7 @@ export const projectsData = [
 ]
 
 export const heroStats = [
-  { value: experienceData.length + 1, suffix: '', label: 'Work Roles' },
+  { value: experienceData.length, suffix: '', label: 'Work Roles' },
   { value: projectsData.length, suffix: '', label: 'Featured Projects' },
   { value: skillsData.length, suffix: '+', label: 'Tech Skills' },
   { value: certificationsData.length, suffix: '', label: 'Certifications' },

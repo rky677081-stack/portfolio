@@ -28,8 +28,20 @@ function getTargetCount(width) {
   return NETWORK_CONFIG.density.mobile
 }
 
-function NeuralNetwork() {
+const NETWORK_THEME_PALETTES = {
+  orange: ['255, 159, 67', '255, 208, 138', '255, 107, 53'],
+  cyan: ['0, 191, 255', '0, 255, 255', '138, 43, 226'],
+  purple: ['168, 85, 247', '240, 171, 252', '126, 34, 206'],
+  emerald: ['16, 185, 129', '110, 231, 183', '45, 212, 191'],
+}
+
+function NeuralNetwork({ theme = 'orange' }) {
   const canvasRef = useRef(null)
+  const paletteRef = useRef(NETWORK_THEME_PALETTES[theme] ?? NETWORK_THEME_PALETTES.orange)
+
+  useEffect(() => {
+    paletteRef.current = NETWORK_THEME_PALETTES[theme] ?? NETWORK_THEME_PALETTES.orange
+  }, [theme])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -39,11 +51,6 @@ function NeuralNetwork() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const finePointer = window.matchMedia('(pointer: fine)').matches
-    const palette = [
-      NETWORK_CONFIG.colors.blue,
-      NETWORK_CONFIG.colors.cyan,
-      NETWORK_CONFIG.colors.purple,
-    ]
 
     let width = 0
     let height = 0
@@ -62,7 +69,7 @@ function NeuralNetwork() {
           vy: (Math.random() - 0.5) * NETWORK_CONFIG.speed * depth,
           radius: 1.1 + depth * 1.4,
           depth,
-          rgb: palette[i % palette.length],
+          colorSlot: i % 3,
         }
       })
     }
@@ -117,18 +124,21 @@ function NeuralNetwork() {
         }
       }
 
-      // Fast connection lines (no per-frame gradient allocations or sqrt unless within range)
-      ctx.lineWidth = 0.8
+      // Fast connection lines with additive glow blending
+      const activePalette = paletteRef.current
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.lineWidth = 1.15
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i]
+        const aRgb = activePalette[a.colorSlot]
         for (let j = i + 1; j < particles.length; j++) {
           const b = particles[j]
           const dx = a.x - b.x
           const dy = a.y - b.y
           const dSq = dx * dx + dy * dy
           if (dSq < linkDistSq) {
-            const alpha = (1 - Math.sqrt(dSq) / linkDist) * 0.2
-            ctx.strokeStyle = `rgba(${a.rgb}, ${alpha.toFixed(3)})`
+            const alpha = (1 - Math.sqrt(dSq) / linkDist) * 0.42
+            ctx.strokeStyle = `rgba(${aRgb}, ${alpha.toFixed(3)})`
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(b.x, b.y)
@@ -141,8 +151,8 @@ function NeuralNetwork() {
           const mdy = a.y - mouse.y
           const mdSq = mdx * mdx + mdy * mdy
           if (mdSq < mouseDistSq) {
-            const alpha = (1 - Math.sqrt(mdSq) / mouseDist) * 0.42
-            ctx.strokeStyle = `rgba(${a.rgb}, ${alpha.toFixed(3)})`
+            const alpha = (1 - Math.sqrt(mdSq) / mouseDist) * 0.78
+            ctx.strokeStyle = `rgba(${aRgb}, ${alpha.toFixed(3)})`
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(mouse.x, mouse.y)
@@ -151,19 +161,27 @@ function NeuralNetwork() {
         }
       }
 
-      // Fast crisp particles with lightweight outer halo
+      // Bright glowing 3-layer particles (wide aura + vibrant glow + white-hot core)
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
-        ctx.fillStyle = `rgba(${p.rgb}, 0.16)`
+        const pRgb = activePalette[p.colorSlot]
+        ctx.fillStyle = `rgba(${pRgb}, 0.24)`
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.radius * 2.4, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, p.radius * 3.8, 0, Math.PI * 2)
         ctx.fill()
 
-        ctx.fillStyle = `rgba(${p.rgb}, 0.72)`
+        ctx.fillStyle = `rgba(${pRgb}, 0.62)`
         ctx.beginPath()
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, p.radius * 1.75, 0, Math.PI * 2)
+        ctx.fill()
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.radius * 0.78, 0, Math.PI * 2)
         ctx.fill()
       }
+
+      ctx.globalCompositeOperation = 'source-over'
 
       if (!reducedMotion) {
         frame = requestAnimationFrame(render)
