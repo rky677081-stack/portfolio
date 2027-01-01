@@ -5,7 +5,9 @@ const resumeUrl = `${window.location.origin}${import.meta.env.BASE_URL}Ravi_Yada
 
 const qrThemes = {
   orange: { bg: '#fff5eb', fg: '#120d0a' },
-  blue: { bg: '#e6f1ff', fg: '#0a192f' },
+  cyan: { bg: '#e6f7ff', fg: '#050510' },
+  purple: { bg: '#f5ebff', fg: '#070412' },
+  emerald: { bg: '#e6fff5', fg: '#040b0d' },
 }
 
 function Footer({ theme = 'orange' }) {
