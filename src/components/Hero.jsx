@@ -5,7 +5,8 @@ import photo from '../assets/ravi.png'
 import cartoon from '../assets/ravi-cartoon.png'
 
 const typingPhrases = [
-  `I'm a ${personalData.role}.`,
+  `I'm a Software Developer.`,
+  `I'm a Freelancer.`,
   'I build full-stack web apps & APIs.',
   'I work with Python, Odoo & React.',
 ]

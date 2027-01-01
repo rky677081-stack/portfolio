@@ -1,7 +1,7 @@
 export const personalData = {
   name: 'Ravi Yadav',
   firstName: 'Ravi',
-  role: 'Software Developer',
+  role: 'Software Developer & Freelancer',
   tagline:
     'I build reliable web applications, Software and APIs that solve real-world problems.',
   email: 'raviyadav.dev07@gmail.com',
@@ -168,7 +168,7 @@ export const projectsData = [
 ]
 
 export const heroStats = [
-  { value: experienceData.length, suffix: '', label: 'Work Roles' },
+  { value: experienceData.length + 1, suffix: '', label: 'Work Roles' },
   { value: projectsData.length, suffix: '', label: 'Featured Projects' },
   { value: skillsData.length, suffix: '+', label: 'Tech Skills' },
   { value: certificationsData.length, suffix: '', label: 'Certifications' },

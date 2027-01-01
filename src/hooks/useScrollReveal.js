@@ -24,7 +24,7 @@ export function useScrollReveal() {
           entry.target.classList.toggle('reveal-visible', entry.isIntersecting)
         })
       },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -10px 0px' }
     )
 
     const sectionObserver = new IntersectionObserver(
@@ -33,7 +33,7 @@ export function useScrollReveal() {
           entry.target.classList.toggle('page-slide-in', entry.isIntersecting)
         })
       },
-      { threshold: 0.04, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 40px 0px' }
     )
 
     elements.forEach((el) => revealObserver.observe(el))

@@ -18,7 +18,7 @@ function hasWebGL() {
   }
 }
 
-function Background() {
+function Background({ theme = 'orange' }) {
   const [webglReady, setWebglReady] = useState(false)
 
   useEffect(() => {
@@ -34,7 +34,7 @@ function Background() {
       <NeuralNetwork />
       {webglReady && (
         <Suspense fallback={null}>
-          <DnaScene onError={handleDnaError} />
+          <DnaScene theme={theme} onError={handleDnaError} />
         </Suspense>
       )}
       <div className="bg-gradient-glow" />

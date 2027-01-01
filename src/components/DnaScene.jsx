@@ -1,6 +1,57 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
+const THEME_PALETTES = {
+  orange: {
+    blue: '#FF9F43',    // warm orange primary
+    cyan: '#FFD08A',    // bright peach-gold
+    purple: '#FF6B35',  // vibrant coral-orange
+    violet: '#FFB36B',  // light orange glow
+    tube0: '#FFB36B',
+    tube1: '#FF7E47',
+    aura0: '#FF9F43',
+    aura1: '#FF5E3A',
+    grid: '#4A2410',
+  },
+  cyan: {
+    blue: '#00BFFF',    // electric blue
+    cyan: '#00FFFF',    // cyan
+    purple: '#8A2BE2',  // neon purple
+    violet: '#B56BFF',  // electric violet
+    tube0: '#33F2FF',
+    tube1: '#C07DFF',
+    aura0: '#00D9FF',
+    aura1: '#9D4EDD',
+    grid: '#2F1E6B',
+  },
+  purple: {
+    blue: '#A855F7',    // bright purple
+    cyan: '#F0ABFC',    // glowing fuchsia-pink
+    purple: '#7E22CE',  // deep neon purple
+    violet: '#C084FC',  // soft lavender violet
+    tube0: '#D8B4FE',
+    tube1: '#E879F9',
+    aura0: '#A855F7',
+    aura1: '#7E22CE',
+    grid: '#3B1764',
+  },
+  emerald: {
+    blue: '#10B981',    // emerald primary
+    cyan: '#6EE7B7',    // bright mint glow
+    purple: '#0D9488',  // deep teal
+    violet: '#2DD4BF',  // aqua teal
+    tube0: '#6EE7B7',
+    tube1: '#2DD4BF',
+    aura0: '#10B981',
+    aura1: '#059669',
+    grid: '#0F3D2E',
+  },
+}
+
+function getPalette(theme) {
+  return THEME_PALETTES[theme] ?? THEME_PALETTES.orange
+}
+
 function createGlowTexture(innerHex, midHex, size = 128) {
   const canvas = document.createElement('canvas')
   canvas.width = size
@@ -10,7 +61,7 @@ function createGlowTexture(innerHex, midHex, size = 128) {
   const grad = ctx.createRadialGradient(c, c, 0, c, c, c)
   grad.addColorStop(0, innerHex)
   grad.addColorStop(0.22, midHex)
-  grad.addColorStop(0.55, 'rgba(0, 140, 255, 0.14)')
+  grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)')
   grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, size, size)
@@ -27,8 +78,8 @@ function createSparkTexture(size = 64) {
   const c = size / 2
   const grad = ctx.createRadialGradient(c, c, 0, c, c, c)
   grad.addColorStop(0, 'rgba(255,255,255,1)')
-  grad.addColorStop(0.2, 'rgba(180,248,255,0.92)')
-  grad.addColorStop(0.5, 'rgba(0,191,255,0.28)')
+  grad.addColorStop(0.22, 'rgba(255,255,255,0.9)')
+  grad.addColorStop(0.52, 'rgba(255,255,255,0.28)')
   grad.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, size, size)
@@ -50,7 +101,7 @@ function createCodeSprite(text, colorHex) {
   ctx.fillStyle = colorHex
   ctx.fillText(text, c.width / 2, c.height / 2)
   ctx.shadowBlur = 6
-  ctx.fillStyle = 'rgba(235, 250, 255, 0.9)'
+  ctx.fillStyle = 'rgba(245, 250, 255, 0.92)'
   ctx.fillText(text, c.width / 2, c.height / 2)
 
   const tex = new THREE.CanvasTexture(c)
@@ -67,8 +118,14 @@ function createCodeSprite(text, colorHex) {
   return sprite
 }
 
-function DnaScene({ onError }) {
+function DnaScene({ theme = 'orange', onError }) {
   const containerRef = useRef(null)
+  const applyThemeRef = useRef(null)
+  const initialThemeRef = useRef(theme)
+
+  useEffect(() => {
+    applyThemeRef.current?.(theme)
+  }, [theme])
 
   useEffect(() => {
     const container = containerRef.current
@@ -78,6 +135,7 @@ function DnaScene({ onError }) {
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const isMobile = window.innerWidth < 768
+    const initPal = getPalette(initialThemeRef.current)
 
     // Scene & atmospheric depth
     const scene = new THREE.Scene()
@@ -95,7 +153,7 @@ function DnaScene({ onError }) {
     let renderer
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
+        antialias: false,
         alpha: true,
         powerPreference: 'high-performance',
       })
@@ -104,7 +162,7 @@ function DnaScene({ onError }) {
       return
     }
 
-    const maxDpr = isMobile ? 1.0 : 1.75
+    const maxDpr = isMobile ? 1.0 : 1.25
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
     renderer.setSize(window.innerWidth, window.innerHeight)
     renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -115,39 +173,38 @@ function DnaScene({ onError }) {
     canvas.setAttribute('aria-hidden', 'true')
     container.appendChild(canvas)
 
-    // Subtle cinematic lighting for molecular nodes
+    // Dynamic lighting
     scene.add(new THREE.AmbientLight(0x1b2448, 0.85))
 
-    const keyLight = new THREE.PointLight(0x00bfff, 3.2, 42)
+    const keyLight = new THREE.PointLight(initPal.blue, 3.2, 42)
     keyLight.position.set(9, 8, 12)
     scene.add(keyLight)
 
-    const rimLight = new THREE.PointLight(0x8a2be2, 3.4, 42)
+    const rimLight = new THREE.PointLight(initPal.purple, 3.4, 42)
     rimLight.position.set(-4, -9, 6)
     scene.add(rimLight)
 
-    const accentLight = new THREE.PointLight(0x00ffff, 2.2, 30)
+    const accentLight = new THREE.PointLight(initPal.cyan, 2.2, 30)
     accentLight.position.set(6, -1, 10)
     scene.add(accentLight)
 
-    // Color palette
-    const colBlue = new THREE.Color('#00BFFF')
-    const colCyan = new THREE.Color('#00FFFF')
-    const colPurple = new THREE.Color('#8A2BE2')
-    const colViolet = new THREE.Color('#B56BFF')
-    const colWhite = new THREE.Color('#F2FAFF')
+    // Live mutable color objects synced to active theme
+    const colBlue = new THREE.Color(initPal.blue)
+    const colCyan = new THREE.Color(initPal.cyan)
+    const colPurple = new THREE.Color(initPal.purple)
+    const colViolet = new THREE.Color(initPal.violet)
+    const colWhite = new THREE.Color('#F5FAFF')
 
+    // Neutral white radial textures so tinting via color / vertexColors works cleanly on every theme
     const glowTex = createGlowTexture(
       'rgba(255, 255, 255, 1)',
-      'rgba(100, 225, 255, 0.72)'
+      'rgba(255, 255, 255, 0.72)'
     )
     const sparkTex = createSparkTexture()
 
-    // Root parallax group
     const worldGroup = new THREE.Group()
     scene.add(worldGroup)
 
-    // DNA Assembly centered in the viewport
     const dnaAnchor = new THREE.Group()
     const getAnchorOffsetX = () => 0
     dnaAnchor.position.set(0, 0.2, 0)
@@ -158,12 +215,11 @@ function DnaScene({ onError }) {
     const dnaSpinGroup = new THREE.Group()
     dnaAnchor.add(dnaSpinGroup)
 
-    // Helix geometry parameters
     const height = isMobile ? 18 : 23
     const radius = isMobile ? 2.0 : 2.65
     const turns = 3.2
-    const totalRungs = isMobile ? 30 : 54
-    const strandSamples = isMobile ? 140 : 340
+    const totalRungs = isMobile ? 22 : 38
+    const strandSamples = isMobile ? 100 : 180
 
     function strandPoint(t, strandIndex, target = new THREE.Vector3()) {
       const angle = t * Math.PI * 2 * turns + strandIndex * Math.PI
@@ -173,8 +229,10 @@ function DnaScene({ onError }) {
       return target
     }
 
-    // 1. Build luminous backbone tubes for both strands
+    // 1. Luminous backbone tubes for both strands
     const curves = []
+    const coreTubeMats = []
+    const auraTubeMats = []
     for (let s = 0; s < 2; s++) {
       const pts = []
       for (let i = 0; i <= strandSamples; i++) {
@@ -183,31 +241,34 @@ function DnaScene({ onError }) {
       const curve = new THREE.CatmullRomCurve3(pts)
       curves.push(curve)
 
-      const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 140 : 220, 0.042, 8, false)
+      const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 90 : 140, 0.042, 6, false)
       const tubeMat = new THREE.MeshBasicMaterial({
-        color: s === 0 ? 0x33f2ff : 0xc07dff,
+        color: s === 0 ? initPal.tube0 : initPal.tube1,
         transparent: true,
         opacity: 0.9,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
+      coreTubeMats.push(tubeMat)
       dnaSpinGroup.add(new THREE.Mesh(tubeGeo, tubeMat))
 
-      const auraGeo = new THREE.TubeGeometry(curve, isMobile ? 90 : 140, 0.2, 8, false)
+      const auraGeo = new THREE.TubeGeometry(curve, isMobile ? 60 : 90, 0.2, 6, false)
       const auraMat = new THREE.MeshBasicMaterial({
-        color: s === 0 ? 0x00d9ff : 0x9d4edd,
+        color: s === 0 ? initPal.aura0 : initPal.aura1,
         transparent: true,
         opacity: 0.34,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
+      auraTubeMats.push(auraMat)
       dnaSpinGroup.add(new THREE.Mesh(auraGeo, auraMat))
     }
 
     // 2. Dense glowing particle cloud wrapped closely around the two strands
-    const helixParticleCount = isMobile ? 420 : 1450
+    const helixParticleCount = isMobile ? 280 : 780
     const hPositions = new Float32Array(helixParticleCount * 3)
     const hColors = new Float32Array(helixParticleCount * 3)
+    const hMeta = []
     const tmp = new THREE.Vector3()
     const tmpColor = new THREE.Color()
 
@@ -228,18 +289,8 @@ function DnaScene({ onError }) {
       hPositions[i * 3 + 2] = tmp.z
 
       const mix = t * 0.65 + Math.random() * 0.35
-      if (s === 0) {
-        tmpColor.copy(colBlue).lerp(colCyan, mix)
-      } else {
-        tmpColor.copy(colPurple).lerp(colViolet, mix)
-      }
-      if (Math.random() > 0.92) {
-        tmpColor.lerp(colWhite, 0.72)
-      }
-
-      hColors[i * 3] = tmpColor.r
-      hColors[i * 3 + 1] = tmpColor.g
-      hColors[i * 3 + 2] = tmpColor.b
+      const highlight = Math.random() > 0.92
+      hMeta.push({ s, mix, highlight })
     }
 
     const helixPointsGeo = new THREE.BufferGeometry()
@@ -260,7 +311,7 @@ function DnaScene({ onError }) {
 
     // 3. Base-pair molecular rungs + glowing nodes
     const rungPositions = []
-    const rungColors = []
+    const rungColors = new Float32Array(totalRungs * 2 * 3)
     const nodePositions = new Float32Array(totalRungs * 3 * 3)
     const nodeColors = new Float32Array(totalRungs * 3 * 3)
     const pA = new THREE.Vector3()
@@ -285,9 +336,6 @@ function DnaScene({ onError }) {
       pMid.addVectors(pA, pB).multiplyScalar(0.5)
 
       rungPositions.push(pA.x, pA.y, pA.z, pB.x, pB.y, pB.z)
-      const cA = colCyan.clone().lerp(colBlue, t * 0.45)
-      const cB = colPurple.clone().lerp(colViolet, 1 - t * 0.4)
-      rungColors.push(cA.r, cA.g, cA.b, cB.r, cB.g, cB.b)
 
       const idx = i * 9
       nodePositions[idx] = pA.x
@@ -300,37 +348,23 @@ function DnaScene({ onError }) {
       nodePositions[idx + 7] = pMid.y
       nodePositions[idx + 8] = pMid.z
 
-      const cMid = cA.clone().lerp(cB, 0.5).lerp(colWhite, 0.35)
-      nodeColors[idx] = cA.r
-      nodeColors[idx + 1] = cA.g
-      nodeColors[idx + 2] = cA.b
-      nodeColors[idx + 3] = cB.r
-      nodeColors[idx + 4] = cB.g
-      nodeColors[idx + 5] = cB.b
-      nodeColors[idx + 6] = cMid.r
-      nodeColors[idx + 7] = cMid.g
-      nodeColors[idx + 8] = cMid.b
-
       dummy.position.copy(pA)
       dummy.scale.setScalar(0.85 + Math.sin(t * Math.PI) * 0.4)
       dummy.updateMatrix()
       atomInstanced.setMatrixAt(i * 2, dummy.matrix)
-      atomInstanced.setColorAt(i * 2, cA.clone().lerp(colWhite, 0.4))
 
       dummy.position.copy(pB)
       dummy.scale.setScalar(0.85 + Math.sin(t * Math.PI) * 0.4)
       dummy.updateMatrix()
       atomInstanced.setMatrixAt(i * 2 + 1, dummy.matrix)
-      atomInstanced.setColorAt(i * 2 + 1, cB.clone().lerp(colWhite, 0.35))
     }
 
     atomInstanced.instanceMatrix.needsUpdate = true
-    if (atomInstanced.instanceColor) atomInstanced.instanceColor.needsUpdate = true
     dnaSpinGroup.add(atomInstanced)
 
     const rungGeo = new THREE.BufferGeometry()
     rungGeo.setAttribute('position', new THREE.Float32BufferAttribute(rungPositions, 3))
-    rungGeo.setAttribute('color', new THREE.Float32BufferAttribute(rungColors, 3))
+    rungGeo.setAttribute('color', new THREE.BufferAttribute(rungColors, 3))
     const rungMat = new THREE.LineBasicMaterial({
       vertexColors: true,
       transparent: true,
@@ -355,8 +389,8 @@ function DnaScene({ onError }) {
     })
     dnaSpinGroup.add(new THREE.Points(nodeGeo, nodeMat))
 
-    // 4. Smooth travelling light trails racing along both DNA strands
-    const trailParticlesPerPulse = 26
+    // 4. Travelling light trails racing along both DNA strands
+    const trailParticlesPerPulse = 14
     const pulseConfigs = [
       { strand: 0, offset: 0.0, speed: 0.145, color: colCyan },
       { strand: 0, offset: 0.34, speed: 0.12, color: colWhite },
@@ -386,12 +420,12 @@ function DnaScene({ onError }) {
     dnaSpinGroup.add(new THREE.Points(trailGeo, trailMat))
 
     // 4b. Floating ultra-bright glowing energy orbs drifting inside the DNA core
-    const coreOrbPalette = [colWhite, colCyan, colBlue, colViolet, colWhite, colPurple]
-    const coreOrbCount = isMobile ? 10 : 16
+    const coreOrbCount = isMobile ? 5 : 8
     const coreOrbs = Array.from({ length: coreOrbCount }, (_, i) => {
+      const slot = i % 6
       const mat = new THREE.SpriteMaterial({
         map: glowTex,
-        color: coreOrbPalette[i % coreOrbPalette.length],
+        color: 0xffffff,
         transparent: true,
         opacity: 0.95,
         blending: THREE.AdditiveBlending,
@@ -402,7 +436,6 @@ function DnaScene({ onError }) {
       sprite.scale.setScalar(baseScale)
       dnaSpinGroup.add(sprite)
 
-      // White-hot bright inner core sprite
       const coreMat = new THREE.SpriteMaterial({
         map: sparkTex,
         color: 0xffffff,
@@ -418,6 +451,7 @@ function DnaScene({ onError }) {
       return {
         sprite,
         coreSprite,
+        slot,
         baseScale,
         offset: i / coreOrbCount,
         speed: 0.045 + Math.random() * 0.045,
@@ -427,11 +461,10 @@ function DnaScene({ onError }) {
     })
 
     // 5. Floating depth-of-field ambient molecular particles
-    const ambientCount = isMobile ? 95 : 340
+    const ambientCount = isMobile ? 65 : 180
     const ambPositions = new Float32Array(ambientCount * 3)
     const ambColors = new Float32Array(ambientCount * 3)
     const ambMeta = []
-    const palette = [colBlue, colCyan, colPurple, colViolet, colWhite]
 
     for (let i = 0; i < ambientCount; i++) {
       const x = (Math.random() - 0.5) * 34
@@ -441,12 +474,6 @@ function DnaScene({ onError }) {
       ambPositions[i * 3 + 1] = y
       ambPositions[i * 3 + 2] = z
 
-      const c = palette[Math.floor(Math.random() * palette.length)]
-      const brightness = 0.55 + Math.random() * 0.45
-      ambColors[i * 3] = c.r * brightness
-      ambColors[i * 3 + 1] = c.g * brightness
-      ambColors[i * 3 + 2] = c.b * brightness
-
       ambMeta.push({
         baseX: x,
         baseY: y,
@@ -454,6 +481,8 @@ function DnaScene({ onError }) {
         speed: 0.25 + Math.random() * 0.55,
         phase: Math.random() * Math.PI * 2,
         amp: 0.25 + Math.random() * 0.65,
+        paletteIdx: Math.floor(Math.random() * 5),
+        brightness: 0.55 + Math.random() * 0.45,
       })
     }
 
@@ -495,13 +524,13 @@ function DnaScene({ onError }) {
     }
 
     const hexRings = [
-      addHexRing(5.8, -1.5, 0x00bfff, 0.14, 0.35, -0.2),
-      addHexRing(7.4, -3.5, 0x8a2be2, 0.11, -0.25, 0.45),
-      addHexRing(3.9, 1.2, 0x00ffff, 0.09, 0.6, 0.2),
+      addHexRing(5.8, -1.5, initPal.blue, 0.14, 0.35, -0.2),
+      addHexRing(7.4, -3.5, initPal.purple, 0.11, -0.25, 0.45),
+      addHexRing(3.9, 1.2, initPal.cyan, 0.09, 0.6, 0.2),
     ]
 
     // 7. Subtle perspective digital grid plane at the bottom abyss
-    const gridHelper = new THREE.GridHelper(52, 34, 0x00bfff, 0x2f1e6b)
+    let gridHelper = new THREE.GridHelper(52, 34, initPal.blue, initPal.grid)
     gridHelper.position.set(0, -9.8, -4)
     gridHelper.material.transparent = true
     gridHelper.material.opacity = 0.16
@@ -529,6 +558,7 @@ function DnaScene({ onError }) {
       }
 
       const miniCurves = []
+      const miniTubeMats = []
       for (let s = 0; s < 2; s++) {
         const pts = []
         for (let i = 0; i <= segs; i++) pts.push(sPoint(i / segs, s))
@@ -536,12 +566,13 @@ function DnaScene({ onError }) {
         miniCurves.push(curve)
         const tubeGeo = new THREE.TubeGeometry(curve, 44, 0.036, 6, false)
         const tubeMat = new THREE.MeshBasicMaterial({
-          color: s === 0 ? 0x33f2ff : 0xc07dff,
+          color: s === 0 ? initPal.tube0 : initPal.tube1,
           transparent: true,
           opacity: Math.min(0.95, opts.opacity + 0.36),
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         })
+        miniTubeMats.push(tubeMat)
         spin.add(new THREE.Mesh(tubeGeo, tubeMat))
       }
 
@@ -564,31 +595,18 @@ function DnaScene({ onError }) {
         mNodePos[idx + 3] = b.x
         mNodePos[idx + 4] = b.y
         mNodePos[idx + 5] = b.z
-
-        const cA = colCyan.clone().lerp(colBlue, t * 0.5)
-        const cB = colPurple.clone().lerp(colViolet, 1 - t * 0.5)
-        mNodeCol[idx] = cA.r
-        mNodeCol[idx + 1] = cA.g
-        mNodeCol[idx + 2] = cA.b
-        mNodeCol[idx + 3] = cB.r
-        mNodeCol[idx + 4] = cB.g
-        mNodeCol[idx + 5] = cB.b
       }
 
       const mRungGeo = new THREE.BufferGeometry()
       mRungGeo.setAttribute('position', new THREE.Float32BufferAttribute(mRungPos, 3))
-      spin.add(
-        new THREE.LineSegments(
-          mRungGeo,
-          new THREE.LineBasicMaterial({
-            color: 0x00bfff,
-            transparent: true,
-            opacity: opts.opacity * 0.6,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-          })
-        )
-      )
+      const mRungMat = new THREE.LineBasicMaterial({
+        color: initPal.blue,
+        transparent: true,
+        opacity: opts.opacity * 0.6,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+      spin.add(new THREE.LineSegments(mRungGeo, mRungMat))
 
       const mNodeGeo = new THREE.BufferGeometry()
       mNodeGeo.setAttribute('position', new THREE.BufferAttribute(mNodePos, 3))
@@ -609,15 +627,14 @@ function DnaScene({ onError }) {
         )
       )
 
-      // Bright glowing travelling light pulses + white-hot core on each mini DNA strand
       const miniPulses = [
-        { curve: miniCurves[0], offset: 0.0, speed: 0.19, color: colCyan },
-        { curve: miniCurves[1], offset: 0.5, speed: 0.17, color: colViolet },
-      ].map(({ curve, offset, speed, color }) => {
+        { curve: miniCurves[0], offset: 0.0, speed: 0.19, isStrandA: true },
+        { curve: miniCurves[1], offset: 0.5, speed: 0.17, isStrandA: false },
+      ].map(({ curve, offset, speed, isStrandA }) => {
         const halo = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: glowTex,
-            color,
+            color: isStrandA ? initPal.cyan : initPal.violet,
             transparent: true,
             opacity: 0.95,
             blending: THREE.AdditiveBlending,
@@ -638,14 +655,13 @@ function DnaScene({ onError }) {
         spark.scale.setScalar(0.62)
         spin.add(halo)
         spin.add(spark)
-        return { curve, offset, speed, halo, spark }
+        return { curve, offset, speed, isStrandA, halo, spark }
       })
 
-      // Soft pulsing core glow orb floating inside the mini DNA center
       const coreGlow = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: glowTex,
-          color: opts.phase > 2.5 ? colViolet : colCyan,
+          color: opts.phase > 2.5 ? initPal.violet : initPal.cyan,
           transparent: true,
           opacity: 0.52,
           blending: THREE.AdditiveBlending,
@@ -664,6 +680,10 @@ function DnaScene({ onError }) {
         spin,
         height: h,
         radius: r,
+        rungs,
+        miniTubeMats,
+        mRungMat,
+        mNodeGeo,
         miniPulses,
         coreGlow,
         baseX: opts.x,
@@ -717,14 +737,12 @@ function DnaScene({ onError }) {
       'agent',
       '∇L',
     ]
-    const wordPalette = ['#00FFFF', '#00BFFF', '#B56BFF', '#8A2BE2', '#7CE8FF']
     const wordCount = isMobile ? 7 : 18
     const codeWords = []
 
     for (let i = 0; i < wordCount; i++) {
       const label = codePool[i % codePool.length]
-      const colorHex = wordPalette[i % wordPalette.length]
-      const sprite = createCodeSprite(label, colorHex)
+      const sprite = createCodeSprite(label, '#FFFFFF')
 
       const angle = (i / wordCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.4
       const rx = isMobile ? 5.2 + Math.random() * 3.8 : 7.5 + Math.random() * 7.5
@@ -742,6 +760,7 @@ function DnaScene({ onError }) {
 
       codeWords.push({
         sprite,
+        colorSlot: i % 4,
         baseX,
         baseY,
         baseZ,
@@ -750,6 +769,153 @@ function DnaScene({ onError }) {
         phase: Math.random() * Math.PI * 2,
         parallax: 0.7 + (1 - Math.abs(baseZ) / 14) * 1.9,
       })
+    }
+
+    // Apply theme palette live across every DNA element with zero WebGL rebuild
+    const applyTheme = (nextTheme) => {
+      const pal = getPalette(nextTheme)
+      colBlue.set(pal.blue)
+      colCyan.set(pal.cyan)
+      colPurple.set(pal.purple)
+      colViolet.set(pal.violet)
+
+      keyLight.color.copy(colBlue)
+      rimLight.color.copy(colPurple)
+      accentLight.color.copy(colCyan)
+
+      coreTubeMats[0].color.set(pal.tube0)
+      coreTubeMats[1].color.set(pal.tube1)
+      auraTubeMats[0].color.set(pal.aura0)
+      auraTubeMats[1].color.set(pal.aura1)
+
+      // Helix particle cloud
+      const hColAttr = helixPointsGeo.getAttribute('color')
+      for (let i = 0; i < helixParticleCount; i++) {
+        const m = hMeta[i]
+        if (m.s === 0) {
+          tmpColor.copy(colBlue).lerp(colCyan, m.mix)
+        } else {
+          tmpColor.copy(colPurple).lerp(colViolet, m.mix)
+        }
+        if (m.highlight) tmpColor.lerp(colWhite, 0.72)
+        hColAttr.array[i * 3] = tmpColor.r
+        hColAttr.array[i * 3 + 1] = tmpColor.g
+        hColAttr.array[i * 3 + 2] = tmpColor.b
+      }
+      hColAttr.needsUpdate = true
+
+      // Base-pair rungs, node sprites & instanced atoms
+      const rColAttr = rungGeo.getAttribute('color')
+      const nColAttr = nodeGeo.getAttribute('color')
+      for (let i = 0; i < totalRungs; i++) {
+        const t = i / (totalRungs - 1)
+        const cA = colCyan.clone().lerp(colBlue, t * 0.45)
+        const cB = colPurple.clone().lerp(colViolet, 1 - t * 0.4)
+        const cMid = cA.clone().lerp(cB, 0.5).lerp(colWhite, 0.35)
+
+        const ri = i * 6
+        rColAttr.array[ri] = cA.r
+        rColAttr.array[ri + 1] = cA.g
+        rColAttr.array[ri + 2] = cA.b
+        rColAttr.array[ri + 3] = cB.r
+        rColAttr.array[ri + 4] = cB.g
+        rColAttr.array[ri + 5] = cB.b
+
+        const ni = i * 9
+        nColAttr.array[ni] = cA.r
+        nColAttr.array[ni + 1] = cA.g
+        nColAttr.array[ni + 2] = cA.b
+        nColAttr.array[ni + 3] = cB.r
+        nColAttr.array[ni + 4] = cB.g
+        nColAttr.array[ni + 5] = cB.b
+        nColAttr.array[ni + 6] = cMid.r
+        nColAttr.array[ni + 7] = cMid.g
+        nColAttr.array[ni + 8] = cMid.b
+
+        atomInstanced.setColorAt(i * 2, cA.clone().lerp(colWhite, 0.4))
+        atomInstanced.setColorAt(i * 2 + 1, cB.clone().lerp(colWhite, 0.35))
+      }
+      rColAttr.needsUpdate = true
+      nColAttr.needsUpdate = true
+      if (atomInstanced.instanceColor) atomInstanced.instanceColor.needsUpdate = true
+
+      // Core floating energy orbs
+      const orbPalette = [colWhite, colCyan, colBlue, colViolet, colWhite, colPurple]
+      for (let i = 0; i < coreOrbs.length; i++) {
+        coreOrbs[i].sprite.material.color.copy(orbPalette[coreOrbs[i].slot])
+      }
+
+      // Ambient particles
+      const ambPalette = [colBlue, colCyan, colPurple, colViolet, colWhite]
+      const ambColAttr = ambGeo.getAttribute('color')
+      for (let i = 0; i < ambientCount; i++) {
+        const m = ambMeta[i]
+        const c = ambPalette[m.paletteIdx]
+        ambColAttr.array[i * 3] = c.r * m.brightness
+        ambColAttr.array[i * 3 + 1] = c.g * m.brightness
+        ambColAttr.array[i * 3 + 2] = c.b * m.brightness
+      }
+      ambColAttr.needsUpdate = true
+
+      // Hexagonal wireframe rings
+      hexRings[0].material.color.copy(colBlue)
+      hexRings[1].material.color.copy(colPurple)
+      hexRings[2].material.color.copy(colCyan)
+
+      // Bottom digital grid
+      worldGroup.remove(gridHelper)
+      gridHelper.geometry.dispose()
+      gridHelper.material.dispose()
+      gridHelper = new THREE.GridHelper(52, 34, pal.blue, pal.grid)
+      gridHelper.position.set(0, -9.8, -4)
+      gridHelper.material.transparent = true
+      gridHelper.material.opacity = 0.16
+      gridHelper.material.depthWrite = false
+      worldGroup.add(gridHelper)
+
+      // Mini 3D DNA helices
+      for (let i = 0; i < miniDnas.length; i++) {
+        const md = miniDnas[i]
+        md.miniTubeMats[0].color.set(pal.tube0)
+        md.miniTubeMats[1].color.set(pal.tube1)
+        md.mRungMat.color.copy(colBlue)
+
+        const mnAttr = md.mNodeGeo.getAttribute('color')
+        for (let r = 0; r < md.rungs; r++) {
+          const t = r / (md.rungs - 1)
+          const cA = colCyan.clone().lerp(colBlue, t * 0.5)
+          const cB = colPurple.clone().lerp(colViolet, 1 - t * 0.5)
+          const idx = r * 6
+          mnAttr.array[idx] = cA.r
+          mnAttr.array[idx + 1] = cA.g
+          mnAttr.array[idx + 2] = cA.b
+          mnAttr.array[idx + 3] = cB.r
+          mnAttr.array[idx + 4] = cB.g
+          mnAttr.array[idx + 5] = cB.b
+        }
+        mnAttr.needsUpdate = true
+
+        for (let p = 0; p < md.miniPulses.length; p++) {
+          md.miniPulses[p].halo.material.color.copy(
+            md.miniPulses[p].isStrandA ? colCyan : colViolet
+          )
+        }
+        md.coreGlow.material.color.copy(md.phase > 2.5 ? colViolet : colCyan)
+      }
+
+      // Floating code words tinted smoothly via SpriteMaterial color
+      const wordColors = [colCyan, colBlue, colViolet, colPurple]
+      for (let i = 0; i < codeWords.length; i++) {
+        codeWords[i].sprite.material.color.copy(wordColors[codeWords[i].colorSlot])
+      }
+    }
+
+    applyTheme(initialThemeRef.current)
+    applyThemeRef.current = (nextTheme) => {
+      applyTheme(nextTheme)
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera)
+      }
     }
 
     // Mouse / touch parallax & scroll tracking
@@ -772,19 +938,18 @@ function DnaScene({ onError }) {
       targetMouse.y = ny
     }
 
-    const onPointerMove = (e) => {
-      updatePointer(e.clientX, e.clientY)
-    }
-
+    const onPointerMove = (e) => updatePointer(e.clientX, e.clientY)
     const onTouchMove = (e) => {
       if (e.touches && e.touches[0]) {
         updatePointer(e.touches[0].clientX, e.touches[0].clientY)
       }
     }
-
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    const measureScroll = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    }
     const onScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      scrollFactor = window.scrollY / maxScroll
+      scrollFactor = Math.min(1, Math.max(0, window.scrollY / maxScroll))
     }
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -792,7 +957,6 @@ function DnaScene({ onError }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
-    // Update travelling light trail positions along curves
     const trailPosAttr = trailGeo.getAttribute('position')
     const trailColAttr = trailGeo.getAttribute('color')
     const trailTmp = new THREE.Vector3()
@@ -825,7 +989,6 @@ function DnaScene({ onError }) {
       trailColAttr.needsUpdate = true
     }
 
-    // Resize handling
     let lastWidth = window.innerWidth
     let lastHeight = window.innerHeight
     const onResize = () => {
@@ -834,6 +997,7 @@ function DnaScene({ onError }) {
       if (w === lastWidth && Math.abs(h - lastHeight) < 120) return
       lastWidth = w
       lastHeight = h
+      measureScroll()
       camera.aspect = w / h
       camera.position.z = w < 768 ? 22 : 17.5
       camera.updateProjectionMatrix()
@@ -843,11 +1007,11 @@ function DnaScene({ onError }) {
     }
     window.addEventListener('resize', onResize, { passive: true })
 
-    // Animation loop with tab visibility pause
     let rafId = null
     let isPaused = false
     const clock = new THREE.Clock()
     const ambPosAttr = ambGeo.getAttribute('position')
+    const miniPulseTmp = new THREE.Vector3()
     let extraSpin = 0
 
     function renderFrame(elapsed) {
@@ -886,7 +1050,6 @@ function DnaScene({ onError }) {
 
       updateTrails(elapsed + extraSpin * 1.6)
 
-      // Animate ultra-bright glowing energy orbs floating inside the DNA helix
       for (let i = 0; i < coreOrbs.length; i++) {
         const orb = coreOrbs[i]
         const t = (elapsed * orb.speed + orb.offset) % 1
@@ -905,7 +1068,6 @@ function DnaScene({ onError }) {
         orb.coreSprite.material.opacity = Math.min(1, edgeFade * (0.9 + 0.15 * pulse))
       }
 
-      const miniPulseTmp = new THREE.Vector3()
       for (let i = 0; i < miniDnas.length; i++) {
         const md = miniDnas[i]
         md.spin.rotation.y =
@@ -920,7 +1082,6 @@ function DnaScene({ onError }) {
         md.group.rotation.x = md.baseRotX + currentMouse.y * 0.24
         md.group.rotation.z = md.baseRotZ - currentMouse.x * 0.18
 
-        // Animate glowing travelling light pulses on each mini DNA
         for (let p = 0; p < md.miniPulses.length; p++) {
           const mp = md.miniPulses[p]
           const t = (elapsed * mp.speed + mp.offset + md.phase * 0.1) % 1
@@ -935,7 +1096,6 @@ function DnaScene({ onError }) {
           mp.spark.material.opacity = Math.min(1, edge * 1.0)
         }
 
-        // Gentle pulsing core glow inside each mini DNA
         const corePulse = 0.86 + 0.3 * Math.sin(elapsed * 1.9 + md.phase)
         md.coreGlow.position.y = Math.sin(elapsed * 0.9 + md.phase) * md.height * 0.22
         md.coreGlow.scale.setScalar(md.radius * 3.5 * corePulse)
@@ -988,6 +1148,7 @@ function DnaScene({ onError }) {
     }
 
     return () => {
+      applyThemeRef.current = null
       isPaused = true
       if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('pointermove', onPointerMove)

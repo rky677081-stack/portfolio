@@ -5,13 +5,16 @@ function ScrollProgress() {
 
   useEffect(() => {
     let ticking = false
+    let scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+
+    const measure = () => {
+      scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    }
 
     const update = () => {
       ticking = false
       if (!barRef.current) return
-      const doc = document.documentElement
-      const scrollable = doc.scrollHeight - window.innerHeight
-      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
+      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable))
       barRef.current.style.transform = `scaleX(${ratio})`
     }
 
@@ -22,12 +25,22 @@ function ScrollProgress() {
       }
     }
 
+    const onResize = () => {
+      measure()
+      onScroll()
+    }
+
+    const resizeObserver =
+      'ResizeObserver' in window ? new ResizeObserver(measure) : null
+    resizeObserver?.observe(document.body)
+
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
     return () => {
+      resizeObserver?.disconnect()
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 
