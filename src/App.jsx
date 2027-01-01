@@ -12,6 +12,7 @@ import Contact from './components/Contact'
 import MessageForm from './components/MessageForm'
 import Footer from './components/Footer'
 import ChatWidget from './components/ChatWidget'
+import FloatingDock from './components/FloatingDock'
 import CursorGlow from './components/CursorGlow'
 import { useScrollReveal } from './hooks/useScrollReveal'
 
@@ -29,60 +30,97 @@ function App() {
     const saved = localStorage.getItem('portfolio-theme')
     return THEMES.includes(saved) ? saved : 'orange'
   })
-  const [mode, setMode] = useState(() =>
-    localStorage.getItem('portfolio-mode') === 'light' ? 'light' : 'dark'
-  )
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.mode = mode
     localStorage.setItem('portfolio-theme', theme)
-    localStorage.setItem('portfolio-mode', mode)
     const meta = document.getElementById('theme-color-meta')
     if (meta) {
-      meta.setAttribute(
-        'content',
-        mode === 'light' ? '#f6f8fc' : THEME_META_COLORS[theme] ?? '#050510'
-      )
+      meta.setAttribute('content', THEME_META_COLORS[theme] ?? '#050510')
     }
-  }, [theme, mode])
+  }, [theme])
 
   useEffect(() => {
     const coarse = window.matchMedia('(pointer: coarse)').matches
-    if (coarse) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (coarse || reducedMotion) return
+
+    let activeCard = null
+    let activeBtn = null
+
+    const clearCard = (card) => {
+      if (!card) return
+      card.style.removeProperty('--rx')
+      card.style.removeProperty('--ry')
+    }
+
+    const clearBtn = (btn) => {
+      if (!btn) return
+      btn.style.removeProperty('--mag-x')
+      btn.style.removeProperty('--mag-y')
+    }
 
     const handleMove = (event) => {
+      // Spotlight sheen + subtle 3D tilt on cards
       const card = event.target.closest(
-        '.experience-card, .project-card, .skill-card, .certification-card, .contact-box, .resume-card'
+        '.glass-card, .experience-card, .project-card, .skill-category-card, .certification-card, .contact-box, .resume-card'
       )
-      if (!card) return
-      const rect = card.getBoundingClientRect()
-      card.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-      card.style.setProperty('--my', `${event.clientY - rect.top}px`)
+      if (activeCard && activeCard !== card) clearCard(activeCard)
+      activeCard = card
+
+      if (card) {
+        const rect = card.getBoundingClientRect()
+        const x = event.clientX - rect.left
+        const y = event.clientY - rect.top
+        card.style.setProperty('--mx', `${x}px`)
+        card.style.setProperty('--my', `${y}px`)
+
+        if (card.classList.contains('project-card') || card.classList.contains('certification-card')) {
+          const rx = ((y / rect.height) - 0.5) * -5
+          const ry = ((x / rect.width) - 0.5) * 5
+          card.style.setProperty('--rx', `${rx.toFixed(2)}deg`)
+          card.style.setProperty('--ry', `${ry.toFixed(2)}deg`)
+        }
+      }
+
+      // Magnetic button pull
+      const btn = event.target.closest('.btn-magnetic')
+      if (activeBtn && activeBtn !== btn) clearBtn(activeBtn)
+      activeBtn = btn
+
+      if (btn) {
+        const rect = btn.getBoundingClientRect()
+        const dx = (event.clientX - (rect.left + rect.width / 2)) * 0.16
+        const dy = (event.clientY - (rect.top + rect.height / 2)) * 0.18
+        btn.style.setProperty('--mag-x', `${dx.toFixed(1)}px`)
+        btn.style.setProperty('--mag-y', `${dy.toFixed(1)}px`)
+      }
+    }
+
+    const handleLeave = () => {
+      clearCard(activeCard)
+      clearBtn(activeBtn)
+      activeCard = null
+      activeBtn = null
     }
 
     document.addEventListener('pointermove', handleMove, { passive: true })
-    return () => document.removeEventListener('pointermove', handleMove)
+    document.addEventListener('pointerleave', handleLeave)
+    return () => {
+      document.removeEventListener('pointermove', handleMove)
+      document.removeEventListener('pointerleave', handleLeave)
+    }
   }, [])
 
   const cycleTheme = () => {
     setTheme((prev) => THEMES[(THEMES.indexOf(prev) + 1) % THEMES.length])
   }
 
-  const toggleMode = () => {
-    setMode((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }
-
   return (
     <div className="app">
-      <Background theme={theme} mode={mode} />
+      <Background theme={theme} />
       <ScrollProgress />
-      <Navbar
-        theme={theme}
-        mode={mode}
-        onCycleTheme={cycleTheme}
-        onToggleMode={toggleMode}
-      />
+      <Navbar theme={theme} onCycleTheme={cycleTheme} />
       <main>
         <Hero />
         <About />
@@ -94,6 +132,7 @@ function App() {
         <MessageForm />
       </main>
       <Footer theme={theme} />
+      <FloatingDock theme={theme} onCycleTheme={cycleTheme} />
       <ChatWidget />
       <CursorGlow />
     </div>

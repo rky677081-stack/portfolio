@@ -23,11 +23,16 @@ function CursorGlow() {
         glowRef.current.style.transform =
           `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`
       }
+
+      const interactive = event.target.closest(
+        'a, button, input, textarea, [role="button"], .project-card, .certification-card'
+      )
+      ringRef.current?.classList.toggle('is-hovering', Boolean(interactive))
     }
 
     const animate = () => {
-      ringX += (targetX - ringX) * 0.15
-      ringY += (targetY - ringY) * 0.15
+      ringX += (targetX - ringX) * 0.16
+      ringY += (targetY - ringY) * 0.16
       if (ringRef.current) {
         ringRef.current.style.transform =
           `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
@@ -35,7 +40,7 @@ function CursorGlow() {
       frame = requestAnimationFrame(animate)
     }
 
-    window.addEventListener('mousemove', handleMove)
+    window.addEventListener('mousemove', handleMove, { passive: true })
     frame = requestAnimationFrame(animate)
 
     return () => {
