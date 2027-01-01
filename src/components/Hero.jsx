@@ -146,7 +146,11 @@ function Hero() {
                     </span>
 
                     <span className="id-photo">
-                      <img className="id-img" src={face.src} alt={face.alt} />
+                      <span className="id-photo-ring-wrap">
+                        <span className="id-photo-ring id-photo-ring-outer" aria-hidden="true" />
+                        <span className="id-photo-ring id-photo-ring-inner" aria-hidden="true" />
+                        <img className="id-img" src={face.src} alt={face.alt} />
+                      </span>
                       <span className="id-chip" aria-hidden="true" />
                     </span>
 

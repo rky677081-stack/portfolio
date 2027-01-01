@@ -47,6 +47,8 @@ function App() {
 
     let activeCard = null
     let activeBtn = null
+    let pendingEvent = null
+    let frame = 0
 
     const clearCard = (card) => {
       if (!card) return
@@ -60,7 +62,11 @@ function App() {
       btn.style.removeProperty('--mag-y')
     }
 
-    const handleMove = (event) => {
+    const flushMove = () => {
+      frame = 0
+      const event = pendingEvent
+      if (!event) return
+
       // Spotlight sheen + subtle 3D tilt on cards
       const card = event.target.closest(
         '.glass-card, .experience-card, .project-card, .skill-category-card, .certification-card, .contact-box, .resume-card'
@@ -97,7 +103,19 @@ function App() {
       }
     }
 
+    const handleMove = (event) => {
+      pendingEvent = event
+      if (!frame) {
+        frame = requestAnimationFrame(flushMove)
+      }
+    }
+
     const handleLeave = () => {
+      if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+      pendingEvent = null
       clearCard(activeCard)
       clearBtn(activeBtn)
       activeCard = null
@@ -107,6 +125,7 @@ function App() {
     document.addEventListener('pointermove', handleMove, { passive: true })
     document.addEventListener('pointerleave', handleLeave)
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       document.removeEventListener('pointermove', handleMove)
       document.removeEventListener('pointerleave', handleLeave)
     }

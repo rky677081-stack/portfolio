@@ -1,28 +1,43 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 function ScrollProgress() {
-  const [progress, setProgress] = useState(0)
+  const barRef = useRef(null)
 
   useEffect(() => {
+    let ticking = false
+
     const update = () => {
+      ticking = false
+      if (!barRef.current) return
       const doc = document.documentElement
       const scrollable = doc.scrollHeight - window.innerHeight
-      const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0
-      setProgress(pct)
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
+      barRef.current.style.transform = `scaleX(${ratio})`
+    }
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
     }
 
     update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
   return (
     <div id="scroll-progress" aria-hidden="true">
-      <div className="scroll-progress-bar" style={{ width: `${progress}%` }} />
+      <div
+        className="scroll-progress-bar"
+        ref={barRef}
+        style={{ width: '100%', transformOrigin: 'left center', transform: 'scaleX(0)' }}
+      />
     </div>
   )
 }

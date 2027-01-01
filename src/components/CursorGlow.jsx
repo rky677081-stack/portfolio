@@ -16,6 +16,22 @@ function CursorGlow() {
     let ringY = targetY
     let frame = 0
 
+    const animate = () => {
+      const dx = targetX - ringX
+      const dy = targetY - ringY
+      ringX += dx * 0.18
+      ringY += dy * 0.18
+      if (ringRef.current) {
+        ringRef.current.style.transform =
+          `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
+      }
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+        frame = requestAnimationFrame(animate)
+      } else {
+        frame = 0
+      }
+    }
+
     const handleMove = (event) => {
       targetX = event.clientX
       targetY = event.clientY
@@ -28,24 +44,17 @@ function CursorGlow() {
         'a, button, input, textarea, [role="button"], .project-card, .certification-card'
       )
       ringRef.current?.classList.toggle('is-hovering', Boolean(interactive))
-    }
 
-    const animate = () => {
-      ringX += (targetX - ringX) * 0.16
-      ringY += (targetY - ringY) * 0.16
-      if (ringRef.current) {
-        ringRef.current.style.transform =
-          `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
+      if (!frame) {
+        frame = requestAnimationFrame(animate)
       }
-      frame = requestAnimationFrame(animate)
     }
 
     window.addEventListener('mousemove', handleMove, { passive: true })
-    frame = requestAnimationFrame(animate)
 
     return () => {
       window.removeEventListener('mousemove', handleMove)
-      cancelAnimationFrame(frame)
+      if (frame) cancelAnimationFrame(frame)
     }
   }, [])
 

@@ -5,13 +5,13 @@ import { useEffect, useRef } from 'react'
  */
 export const NETWORK_CONFIG = {
   density: {
-    desktop: 68, // >= 1024px
-    tablet: 46,  // 768px - 1023px
-    mobile: 28,  // < 768px
+    desktop: 54, // >= 1024px
+    tablet: 38,  // 768px - 1023px
+    mobile: 22,  // < 768px
   },
   maxLinkDist: {
-    desktop: 140,
-    mobile: 100,
+    desktop: 130,
+    mobile: 95,
   },
   mouseLinkDist: 165,
   speed: 0.36,
@@ -68,7 +68,7 @@ function NeuralNetwork() {
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
       width = window.innerWidth
       height = window.innerHeight
       canvas.width = Math.floor(width * dpr)

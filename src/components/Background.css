@@ -116,8 +116,8 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 45%,
-    rgba(5, 5, 16, 0.18),
-    rgba(5, 5, 16, 0.52) 92%
+    rgba(5, 5, 16, 0.08),
+    rgba(5, 5, 16, 0.42) 92%
   );
 }
 
