@@ -8,6 +8,7 @@ const qrThemes = {
   cyan: { bg: '#e6f7ff', fg: '#050510' },
   purple: { bg: '#f5ebff', fg: '#070412' },
   emerald: { bg: '#e6fff5', fg: '#040b0d' },
+  netflix: { bg: '#fff0f1', fg: '#0a0203' },
 }
 
 function Footer({ theme = 'orange' }) {

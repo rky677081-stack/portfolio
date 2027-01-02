@@ -16,6 +16,7 @@ const themeLabels = {
   cyan: 'Cyan',
   purple: 'Purple',
   emerald: 'Emerald',
+  netflix: 'Netflix Red',
 }
 
 function Navbar({ theme, onCycleTheme }) {

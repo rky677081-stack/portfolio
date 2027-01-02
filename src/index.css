@@ -71,6 +71,23 @@
   --clip-mid: #173a3b;
 }
 
+:root[data-theme='netflix'] {
+  --bg: #0a0203;
+  --bg-rgb: 10, 2, 3;
+  --bg-light: #1a070a;
+  --bg-light-rgb: 26, 7, 10;
+  --shadow-rgb: 5, 0, 1;
+  --text: #f7e4e6;
+  --text-muted: #c28e94;
+  --text-muted-rgb: 194, 142, 148;
+  --accent: #e50914;
+  --accent-rgb: 229, 9, 20;
+  --accent-dim: rgba(229, 9, 20, 0.16);
+  --heading: #fff5f6;
+  --heading-rgb: 255, 245, 246;
+  --clip-mid: #4a0d13;
+}
+
 * {
   margin: 0;
   padding: 0;

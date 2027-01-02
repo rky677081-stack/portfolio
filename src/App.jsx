@@ -14,14 +14,16 @@ import Footer from './components/Footer'
 import ChatWidget from './components/ChatWidget'
 import FloatingDock from './components/FloatingDock'
 import CursorGlow from './components/CursorGlow'
+import IntroSplash from './components/IntroSplash'
 import { useScrollReveal } from './hooks/useScrollReveal'
 
-const THEMES = ['orange', 'cyan', 'purple', 'emerald']
+const THEMES = ['orange', 'cyan', 'purple', 'emerald', 'netflix']
 const THEME_META_COLORS = {
   orange: '#120d0a',
   cyan: '#050510',
   purple: '#070412',
   emerald: '#040b0d',
+  netflix: '#0a0203',
 }
 
 function App() {
@@ -137,6 +139,7 @@ function App() {
 
   return (
     <div className="app">
+      <IntroSplash />
       <Background theme={theme} />
       <ScrollProgress />
       <Navbar theme={theme} onCycleTheme={cycleTheme} />

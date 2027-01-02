@@ -46,6 +46,17 @@ const THEME_PALETTES = {
     aura1: '#059669',
     grid: '#0F3D2E',
   },
+  netflix: {
+    blue: '#E50914',    // iconic Netflix red
+    cyan: '#FF4D57',    // bright crimson glow
+    purple: '#B20710',  // deep cinema red
+    violet: '#FF2E3B',  // vivid scarlet highlight
+    tube0: '#FF3B47',
+    tube1: '#E50914',
+    aura0: '#E50914',
+    aura1: '#8F060D',
+    grid: '#42060A',
+  },
 }
 
 function getPalette(theme) {

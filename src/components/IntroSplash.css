@@ -1,0 +1,197 @@
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #1a0204 0%, #050001 58%, #000000 100%);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.intro-splash.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 0, 0) scale(0.92);
+  animation: intro-zoom-in 2.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.intro-glow {
+  position: absolute;
+  width: min(76vw, 560px);
+  height: min(44vw, 290px);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(229, 9, 20, 0.52) 0%,
+    rgba(229, 9, 20, 0.16) 44%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.55);
+  animation: intro-glow-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.intro-wordmark {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.18rem, 1.2vw, 0.7rem);
+}
+
+.intro-letter {
+  display: inline-block;
+  font-family: 'Arial Black', 'Impact', system-ui, sans-serif;
+  font-size: clamp(4.2rem, 18vw, 10.5rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: #e50914;
+  text-shadow:
+    0 0 22px rgba(229, 9, 20, 0.78),
+    0 0 54px rgba(229, 9, 20, 0.45),
+    0 12px 28px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(1.6);
+  animation: intro-letter-slam 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Pure GPU-composited light ribbon sweep (transform only — zero layout/blur cost) */
+.intro-sweep {
+  position: absolute;
+  z-index: 3;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 77, 87, 0.42) 44%,
+    rgba(255, 255, 255, 0.52) 52%,
+    rgba(255, 77, 87, 0.32) 60%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translate3d(-160%, 0, 0) skewX(-18deg);
+  pointer-events: none;
+  animation: intro-sweep-pass 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.52s forwards;
+  will-change: transform, opacity;
+}
+
+.intro-sub {
+  position: relative;
+  z-index: 2;
+  margin-top: 1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(0.68rem, 2.2vw, 0.88rem);
+  letter-spacing: 0.38em;
+  color: rgba(255, 240, 241, 0.88);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  animation: intro-sub-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+  will-change: transform, opacity;
+}
+
+.intro-skip {
+  position: fixed;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+
+@keyframes intro-letter-slam {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(1.6);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes intro-zoom-in {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+  74% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.42);
+  }
+}
+
+@keyframes intro-glow-pulse {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.55);
+  }
+  38% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.5);
+  }
+}
+
+@keyframes intro-sweep-pass {
+  0% {
+    opacity: 0;
+    transform: translate3d(-160%, 0, 0) skewX(-18deg);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(380%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes intro-sub-in {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-splash {
+    display: none !important;
+  }
+}

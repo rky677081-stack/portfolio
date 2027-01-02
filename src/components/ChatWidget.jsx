@@ -77,7 +77,7 @@ function getRaviReply(raw) {
   }
 
   if (q.includes('theme') || q.includes('dark') || q.includes('light') || q.includes('color')) {
-    return 'You can switch between Dark & Light mode and cycle through 4 accent themes (Orange, Cyan, Purple, Emerald) using the buttons in the top navbar!'
+    return 'You can cycle through 5 accent themes (Orange, Cyan, Purple, Emerald, Netflix Red) using the theme button in the top bar or floating dock!'
   }
 
   if (q.includes('contact') || q.includes('email') || q.includes('hire') || q.includes('reach') || q.includes('linkedin') || q.includes('github') || q.includes('resume') || q.includes('cv')) {
